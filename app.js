@@ -34,12 +34,18 @@ function appendScientificText(node, text) {
     const equation = document.createElement("bdi");
     equation.setAttribute("dir", "ltr");
     equation.className = "numeric-equation";
-    for (const part of match[0].split(/(جم\/سم³|سم³|جم)/g)) {
+    for (const part of match[0].split(/(جم\/سم³|سم³|جم|[0-9٠-٩]+(?:[٫.⁄/][0-9٠-٩]+)?)/g)) {
       if (/^(جم\/سم³|سم³|جم)$/.test(part)) {
         const unit = document.createElement("bdi");
         unit.setAttribute("dir", "rtl");
         unit.textContent = part;
         equation.append(unit);
+      } else if (/^[0-9٠-٩]+(?:[٫.⁄/][0-9٠-٩]+)?$/.test(part)) {
+        const numericToken = document.createElement("bdi");
+        numericToken.setAttribute("dir", "ltr");
+        numericToken.className = "numeric-token";
+        numericToken.textContent = part;
+        equation.append(numericToken);
       } else equation.append(document.createTextNode(part));
     }
     node.append(equation);

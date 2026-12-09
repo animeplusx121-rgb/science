@@ -13,7 +13,7 @@ const app = document.getElementById("app");
 const state = {
   mode: "training", model: "all", category: "all", order: "shuffle",
   items: [], position: 0, answers: [], choice: null, retry: false,
-  attemptKey: "", attemptLabel: ""
+  attemptKey: "", attemptLabel: "", extraOptionsOpen: false
 };
 const arabicNumber = number => Number(number).toLocaleString("ar-SA", {useGrouping: false});
 
@@ -103,93 +103,99 @@ function sourceText(q) {
   return "الملف الأصلي: النموذج " + arabicNumber(q.source?.model || q.model) +
     "، الفقرة " + arabicNumber(q.source?.number || q.number);
 }
-function makeSelect(id, labelText, values, current, onChange) {
-  const field = element("div", undefined, "field");
-  const label = element("label", labelText);
-  label.htmlFor = id;
-  const select = element("select");
-  select.id = id;
-  for (const [value, label] of values) {
-    const option = element("option", label);
-    option.value = String(value);
-    select.append(option);
-  }
-  select.value = current;
-  select.addEventListener("change", () => onChange(select.value));
-  field.append(label, select);
-  return field;
-}
 function home(focusId) {
+  const oldScroll = window.scrollY;
   clear(!focusId);
   const modelNumbers = [...new Set(BANK.map(q => q.model))].sort((a, b) => a - b);
   const hero = element("section", undefined, "hero");
-  hero.append(element("p", "مراجعة العلوم · الأول المتوسط", "eyebrow"),
-    element("h1", "تدرّب، ثم اختبر نفسك"),
-    element("p", "أسئلة ملفك مع الحل والشرح. اختر نموذجًا كاملًا، أو راجع جميع النماذج في محاولة واحدة.", "intro"));
-  const meta = element("div", undefined, "hero-meta");
-  meta.append(element("span", arabicNumber(BANK.length) + " فقرة من الملف"),
-    element("span", arabicNumber(modelNumbers.length) + " نماذج"), element("span", "تصحيح ومراجعة للأخطاء"));
-  hero.append(meta);
+  hero.append(element("h1", "اختبار العلوم"),
+    element("p", arabicNumber(BANK.length) + " سؤالًا للتدريب والمراجعة"),
+    element("p", "الفترة الثانية • " + arabicNumber(modelNumbers.length) + " نماذج من الملف المرفق.", "muted"));
   app.append(hero);
 
-  const modesPanel = element("section", undefined, "panel");
-  const modesTitle = element("h2", undefined, "step-title");
-  modesTitle.append(element("span", "١", "step-number"), document.createTextNode("اختر طريقة المذاكرة"));
-  const modes = element("div", undefined, "mode-grid");
-  for (const [mode, name, detail] of [["training", "تدريب", "تصحيح وشرح بعد كل إجابة"], ["exam", "اختبار", "النتيجة بعد إكمال المحاولة"]]) {
-    const control = button("", () => { state.mode = mode; home("mode-" + mode); }, "mode-card" + (state.mode === mode ? " active" : ""));
+  const panel = element("section", undefined, "panel");
+  panel.append(element("h2", "اختر طريقة المذاكرة"));
+  const modes = element("div", undefined, "grid mode-grid");
+  modes.setAttribute("role", "group");
+  modes.setAttribute("aria-label", "طريقة المذاكرة");
+  for (const [mode, label] of [["training", "التدريب • تصحيح فوري"], ["exam", "الاختبار • النتيجة في النهاية"]]) {
+    const control = button(label, () => { state.mode = mode; home("mode-" + mode); }, state.mode === mode ? "active" : "");
     control.id = "mode-" + mode;
     control.setAttribute("aria-pressed", String(state.mode === mode));
-    control.append(element("strong", name), element("small", detail));
     modes.append(control);
   }
-  modesPanel.append(modesTitle, modes, element("p", state.mode === "training"
-    ? "يظهر خط تحت الكلمة المهمة، ثم تعرف الحل وسببه بعد اختيار إجابتك."
-    : "تجيب بدون خطوط أو تلميحات؛ يظهر الحل والشرح في المراجعة النهائية.", "mode-description"));
-  app.append(modesPanel);
+  panel.append(modes, element("p", state.mode === "training"
+    ? "يظهر خط تحت الكلمة المهمة، وتعرف الإجابة بعد اختيارها."
+    : "بدون خطوط أو تلميحات، تظهر النتيجة بعد إكمال الأسئلة.", "muted mode-description"));
 
-  const settings = element("section", undefined, "panel");
-  const settingsTitle = element("h2", undefined, "step-title");
-  settingsTitle.append(element("span", "٢", "step-number"), document.createTextNode("حدد أسئلتك"));
-  settings.append(settingsTitle);
-  const fields = element("div", undefined, "fields");
-  const modelValues = [["all", "جميع النماذج · " + arabicNumber(BANK.length) + " فقرة"],
-    ...modelNumbers.map(model => [String(model), "النموذج " + arabicNumber(model) + " · " + arabicNumber(BANK.filter(q => q.model === model).length) + " فقرة"])];
-  fields.append(makeSelect("model", "النموذج", modelValues, state.model, value => {
-    state.model = value;
-    state.category = "all";
-    home("model");
-  }));
   const modelPool = BANK.filter(q => state.model === "all" || q.model === Number(state.model));
-  const categories = [["all", "كل الموضوعات"], ...Object.entries(CATEGORY_LABELS)
-    .filter(([key]) => modelPool.some(q => q.category === key))
-    .map(([key, name]) => [key, name + " · " + arabicNumber(modelPool.filter(q => q.category === key).length)])];
-  fields.append(makeSelect("category", "الموضوع", categories, state.category, value => {
-    state.category = value;
-    home("category");
-  }));
-  settings.append(fields);
-  const orderField = makeSelect("order", "ترتيب الأسئلة", [["shuffle", "عشوائي في كل محاولة"], ["source", "حسب ترتيب الملف"]], state.order, value => {
-    state.order = value;
-    home("order");
-  });
-  orderField.classList.add("order-field");
-  settings.append(orderField);
+  const categories = element("div", undefined, "grid category-grid");
+  categories.setAttribute("role", "group");
+  categories.setAttribute("aria-label", "القسم");
+  for (const [category, label] of [["all", "اختبار شامل"], ...Object.entries(CATEGORY_LABELS)]) {
+    const count = category === "all" ? modelPool.length : modelPool.filter(q => q.category === category).length;
+    const control = button(label, () => { state.category = category; home("category-" + category); }, "category" + (state.category === category ? " active" : ""));
+    control.id = "category-" + category;
+    control.setAttribute("aria-pressed", String(state.category === category));
+    control.append(element("small", arabicNumber(count) + " سؤال"));
+    categories.append(control);
+  }
+  panel.append(element("h2", "اختر القسم"), categories);
+
+  const extra = element("details", undefined, "extra-settings");
+  extra.id = "extra-settings";
+  extra.open = state.extraOptionsOpen;
+  extra.addEventListener("toggle", () => { state.extraOptionsOpen = extra.open; });
+  extra.append(element("summary", "النموذج وترتيب الأسئلة (اختياري)"), element("h3", "اختر النموذج"));
+  const models = element("div", undefined, "grid model-grid");
+  models.setAttribute("role", "group");
+  models.setAttribute("aria-label", "النموذج");
+  for (const [model, label] of [["all", "جميع النماذج"], ...modelNumbers.map(number => [String(number), "النموذج " + arabicNumber(number)])]) {
+    const count = BANK.filter(q => (model === "all" || q.model === Number(model)) && (state.category === "all" || q.category === state.category)).length;
+    const control = button(label, () => {
+      state.model = model;
+      if (state.category !== "all" && !BANK.some(q => (model === "all" || q.model === Number(model)) && q.category === state.category)) state.category = "all";
+      state.extraOptionsOpen = true;
+      home("model-" + model);
+    }, "category" + (state.model === model ? " active" : ""));
+    control.id = "model-" + model;
+    control.setAttribute("aria-pressed", String(state.model === model));
+    control.append(element("small", arabicNumber(count) + " سؤال"));
+    models.append(control);
+  }
+  extra.append(models, element("h3", "ترتيب الأسئلة"));
+  const order = element("div", undefined, "grid order-grid");
+  order.setAttribute("role", "group");
+  order.setAttribute("aria-label", "ترتيب الأسئلة");
+  for (const [value, label] of [["shuffle", "عشوائي في كل محاولة"], ["source", "حسب ترتيب الملف"]]) {
+    const control = button(label, () => {
+      state.order = value;
+      state.extraOptionsOpen = true;
+      home("order-" + value);
+    }, state.order === value ? "active" : "");
+    control.id = "order-" + value;
+    control.setAttribute("aria-pressed", String(state.order === value));
+    order.append(control);
+  }
+  extra.append(order);
+  panel.append(extra);
+
   const pool = filteredPool();
-  const summary = element("div", undefined, "start-summary");
-  summary.append(element("strong", "محاولتك: " + arabicNumber(pool.length) + " فقرة"));
+  panel.append(element("p", selectionLabel() + " • " + arabicNumber(pool.length) + " سؤال في هذه المحاولة", "muted start-summary"));
   const best = readScores()[scoreKey()];
-  if (typeof best === "number" && best >= 0 && best <= 100) summary.append(element("span", "أفضل نتيجة لهذا الاختيار: " + arabicNumber(best) + "٪", "best"));
-  settings.append(summary);
+  if (typeof best === "number" && best >= 0 && best <= 100) panel.append(element("p", "أفضل نتيجة: " + arabicNumber(best) + "٪", "muted best"));
   const startButton = button("ابدأ " + (state.mode === "training" ? "التدريب" : "الاختبار"), () => start(pool), "primary full start-button");
   startButton.disabled = !pool.length;
-  settings.append(startButton);
-  if (!pool.length) settings.append(element("p", "لا توجد أسئلة بهذا الاختيار. اختر موضوعًا آخر.", "empty-state"));
-  app.append(settings);
+  panel.append(startButton);
+  if (!pool.length) panel.append(element("p", "لا توجد أسئلة بهذا الاختيار. اختر قسمًا أو نموذجًا آخر.", "empty-state"));
+  app.append(panel);
   const info = element("details", undefined, "info");
   info.append(element("summary", "عن أسئلة هذه المراجعة"), element("p", "تتضمن المراجعة جميع فقرات النماذج المرفقة، مع إبقاء الأسئلة المتكررة في نماذجها. استُخدمت الصور الأصلية، وحُوّلت الإجابات القصيرة والتصنيف والحساب إلى اختيارات لتسهيل التصحيح. خيارات الاختيار من متعدد وبنوك المصطلحات مأخوذة من الملف. يظهر مرجع كل فقرة بعد الإجابة في التدريب، أو في المراجعة النهائية."));
   app.append(info);
-  if (focusId) document.getElementById(focusId)?.focus({preventScroll: true});
+  if (focusId) {
+    window.scrollTo(0, oldScroll);
+    document.getElementById(focusId)?.focus({preventScroll: true});
+  }
 }
 function start(pool, isRetry = false) {
   if (!pool.length) return;
@@ -232,9 +238,9 @@ function renderQuestion(keepScroll = false) {
   clear(!keepScroll);
   const q = state.items[state.position];
   const panel = element("section", undefined, "panel question-panel");
-  const toolbar = element("div", undefined, "question-toolbar");
-  toolbar.append(button("القائمة", leave, "quiet"), element("span", (state.retry ? "إعادة الأخطاء" : state.mode === "training" ? "تدريب" : "اختبار") +
-    " · " + arabicNumber(state.position + 1) + " / " + arabicNumber(state.items.length), "question-position"));
+  const toolbar = element("div", undefined, "row between question-toolbar");
+  toolbar.append(button("القائمة", leave), element("span", (state.retry ? "إعادة الأخطاء" : state.mode === "training" ? "تدريب" : "اختبار") +
+    " • " + arabicNumber(state.position + 1) + " / " + arabicNumber(state.items.length), "muted question-position"));
   panel.append(toolbar);
   const progress = element("div", undefined, "progress");
   progress.setAttribute("role", "progressbar");
@@ -245,7 +251,7 @@ function renderQuestion(keepScroll = false) {
   const fill = element("span");
   fill.style.width = (state.position / state.items.length * 100) + "%";
   progress.append(fill);
-  panel.append(progress, element("p", state.mode === "training" ? CATEGORY_LABELS[q.category] || "العلوم" : "اختر إجابة واحدة", "question-label"));
+  panel.append(progress, element("p", state.mode === "training" ? CATEGORY_LABELS[q.category] || "العلوم" : "اختر إجابة واحدة", "label question-label"));
   const heading = questionTitle(q);
   heading.id = "question-heading";
   panel.append(heading);
@@ -261,14 +267,11 @@ function renderQuestion(keepScroll = false) {
     if (revealed && option === q.correct) className += " correct";
     else if (revealed && option === state.choice) className += " wrong";
     else if (option === state.choice) className += " selected";
-    const control = button("", () => {
+    const control = button(option, () => {
       if (state.mode === "training" && state.choice !== null) return;
       state.choice = option;
       renderQuestion(true);
     }, className);
-    const dot = element("span", revealed && option === q.correct ? "✓" : revealed && option === state.choice ? "×" : "", "option-dot");
-    dot.setAttribute("aria-hidden", "true");
-    control.append(dot, element("span", option, "option-text"));
     control.setAttribute("aria-pressed", String(state.choice === option));
     control.disabled = revealed;
     if (option === state.choice) selectedButton = control;
@@ -286,7 +289,7 @@ function renderQuestion(keepScroll = false) {
     feedback.append(element("p", sourceText(q), "source"));
     panel.append(feedback);
   }
-  const next = button(state.position === state.items.length - 1 ? "إنهاء المحاولة وعرض النتيجة" : "السؤال التالي", () => {
+  const next = button(state.position === state.items.length - 1 ? "عرض النتيجة" : "السؤال التالي", () => {
     if (state.choice === null) return;
     state.answers.push({q, chosen: state.choice});
     state.position++;
@@ -294,7 +297,7 @@ function renderQuestion(keepScroll = false) {
     renderQuestion();
   }, "primary full next-button");
   next.disabled = state.choice === null;
-  panel.append(next, element("p", state.mode === "exam" ? "تقدر تغيّر اختيارك قبل الانتقال للسؤال التالي." : state.choice === null ? "اختر إجابتك أولًا ليظهر الحل والشرح." : "راجع الحل، ثم انتقل للسؤال التالي.", "question-hint"));
+  panel.append(next);
   app.append(panel);
   if (keepScroll) {
     window.scrollTo(0, oldScroll);
@@ -310,31 +313,27 @@ function results() {
   const mistakes = state.answers.filter(answer => answer.chosen !== answer.q.correct);
   saveScore(score);
   const panel = element("section", undefined, "panel result-panel");
-  panel.append(element("p", state.attemptLabel, "result-kicker"));
-  const heading = element("h1", state.retry ? "نتيجة إعادة الأخطاء" : "نتيجة المحاولة");
+  const heading = element("h2", state.retry ? "نتيجة إعادة الأخطاء" : "نتيجة المحاولة");
   panel.append(heading, element("div", arabicNumber(score) + "٪", "score"),
-    element("p", arabicNumber(correctCount) + " إجابة صحيحة من " + arabicNumber(total), "result-count"),
-    element("p", mistakes.length ? "راجع الحلول أدناه، ثم جرّب الأسئلة التي أخطأت فيها." : "أجبت عن جميع أسئلة هذه المحاولة إجابة صحيحة.", "muted"));
+    element("p", arabicNumber(correctCount) + " صحيحة من " + arabicNumber(total) + " سؤالًا", "result-count"),
+    element("p", state.attemptLabel, "muted"));
   if (state.retry) panel.append(element("p", "هذه النتيجة تخص الأسئلة المعادة فقط.", "muted"));
-  const actions = element("div", undefined, "result-actions");
-  if (mistakes.length) actions.append(button("إعادة الأسئلة الخاطئة (" + arabicNumber(mistakes.length) + ")", () => start(mistakes.map(a => a.q), true), "primary"));
-  actions.append(button("محاولة جديدة", () => start(filteredPool()), mistakes.length ? "" : "primary"), button("العودة للقائمة", () => home()));
-  panel.append(actions);
+  if (mistakes.length) panel.append(button("إعادة الأسئلة الخاطئة (" + arabicNumber(mistakes.length) + ")", () => start(mistakes.map(a => a.q), true), "primary full"));
+  panel.append(button("العودة للقائمة", () => home(), "full"));
   app.append(panel);
   const reviewPanel = element("section", undefined, "panel review-panel");
-  const reviewHeading = element("div", undefined, "review-heading");
-  reviewHeading.append(element("h2", "مراجعة الإجابات"), element("span", arabicNumber(total) + " فقرة", "muted"));
-  reviewPanel.append(reviewHeading);
+  reviewPanel.append(element("h2", "مراجعة الإجابات"));
   for (const answer of state.answers) {
     const q = answer.q;
     const correct = answer.chosen === q.correct;
     const review = element("article", undefined, "review");
-    review.append(element("span", correct ? "صحيحة ✓" : "تحتاج مراجعة", "review-status" + (correct ? "" : " error")), element("p", sourceText(q), "source"), element("h3", q.question));
+    review.append(element("strong", q.question, "review-question"));
     const image = questionImage(q, true);
     if (image) review.append(image);
     review.append(element("p", "إجابتك: " + answer.chosen, "review-answer " + (correct ? "correcttext" : "wrongtext")));
-    if (!correct) review.append(element("p", "الإجابة الصحيحة: " + q.correct, "review-answer correcttext"));
+    review.append(element("p", "الصواب: " + q.correct, "review-answer correcttext"));
     if (q.explanation) review.append(element("p", q.explanation, "review-explanation"));
+    review.append(element("p", sourceText(q), "source"));
     reviewPanel.append(review);
   }
   app.append(reviewPanel);

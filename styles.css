@@ -58,7 +58,6 @@ a{color:var(--blue)}
 .question{white-space:pre-line}
 .option{width:100%;overflow-wrap:anywhere}
 .numeric-equation{direction:ltr;unicode-bidi:isolate}
-.extra-settings h3{margin:12px 0 10px}
 .start-summary{margin-top:12px}
 .figure{margin:16px 0 18px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center}
 .figure img{display:block;width:auto;max-width:100%;height:auto;max-height:420px;object-fit:contain;margin:auto}

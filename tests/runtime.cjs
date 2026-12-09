@@ -53,13 +53,8 @@ for(const category of ['all',...data('Object.keys(CATEGORY_LABELS)')]){
   assert.ok(control.children.some(n=>n.tagName==='SMALL'),'section count should be under its label');
 }
 assert.equal(document.getElementById('category-all').getAttribute('aria-pressed'),'true');
-for(let model=1;model<=5;model++){
-  document.getElementById('model-'+model).click();
-  assert.equal(evaluate('filteredPool().length'),20);
-  assert.equal(document.activeElement.id,'model-'+model);
-}
-document.getElementById('model-all').click();
-document.getElementById('order-source').click();
+assert.equal(document.getElementById('extra-settings'),null,'optional settings must be removed');
+assert.equal(evaluate('filteredPool().length'),100);
 document.getElementById('mode-exam').click();
 all('start-button')[0].click();
 assert.equal(all('feedback').length+all('key').length+all('source').length,0);
@@ -88,11 +83,10 @@ finish(q=>q.correct);
 assert.equal(evaluate('state.retry'),true);
 assert.equal(evaluate("readScores()['exam:all:all']"),100);
 textButton('العودة للقائمة').click();
-document.getElementById('model-2').click();
 document.getElementById('mode-training').click();
 all('start-button')[0].click();
 const wrongIds=[];
-for(let i=0;i<20;i++){
+for(let i=0;i<100;i++){
   const q=current();
   if(i<2)wrongIds.push(q.id);
   assert.equal(all('key').length,q.keyword&&q.question.includes(q.keyword)?1:0);
@@ -107,16 +101,14 @@ for(let i=0;i<20;i++){
   assert.equal(evaluate('state.choice'),previous,'training answer must lock');
   next();
 }
-assert.equal(evaluate("readScores()['training:2:all']"),90);
+assert.equal(evaluate("readScores()['training:all:all']"),98);
 walk(appNode).find(n=>n.tagName==='BUTTON'&&n.textContent.startsWith('إعادة الأسئلة الخاطئة')).click();
 assert.deepEqual(data('state.items.map(q=>q.id).sort()'),wrongIds.sort());
 finish(q=>q.correct);
-assert.equal(evaluate("readScores()['training:2:all']"),90,'retry score must not replace full result');
+assert.equal(evaluate("readScores()['training:all:all']"),98,'retry score must not replace full result');
 assert.equal(all('review').length,2);
 textButton('العودة للقائمة').click();
-document.getElementById('model-all').click();
 document.getElementById('mode-exam').click();
-document.getElementById('order-shuffle').click();
 all('start-button')[0].click();
 assert.equal(evaluate('new Set(state.items.map(q=>q.id)).size'),100);
 finish((q,i)=>i%2===0?q.correct:q.options.find(o=>o!==q.correct));
@@ -133,15 +125,20 @@ for(const category of data('Object.keys(CATEGORY_LABELS)')){
   assert.equal(document.getElementById('category-'+category).getAttribute('aria-pressed'),'true');
 }
 document.getElementById('category-atoms').click();
-document.getElementById('model-5').click();
-assert.equal(evaluate('state.category'),'atoms','changing the model must preserve the selected section');
-assert.equal(evaluate('filteredPool().length'),5);
-assert.equal(document.getElementById('extra-settings').open,true);
-assert.ok(all('start-summary')[0].textContent.includes('٥ سؤال'),'summary should show the filtered count');
+assert.equal(evaluate('filteredPool().length'),22);
+assert.equal(evaluate('new Set(filteredPool().map(q=>q.model)).size'),5,'section should include all source models');
 document.getElementById('mode-training').click();
 assert.equal(evaluate('state.category'),'atoms');
-assert.equal(evaluate('state.model'),'5');
-assert.equal(document.getElementById('extra-settings').open,true,'mode changes should preserve expanded options');
+document.getElementById('category-all').click();
+assert.equal(evaluate('filteredPool().length'),100);
+all('start-button')[0].click();
+assert.equal(evaluate('new Set(state.items.map(q=>q.id)).size'),100);
+assert.notDeepEqual(data('state.items.map(q=>q.id)'),data('BANK.map(q=>q.id)'),'comprehensive session should be shuffled');
+const shuffled=data('state.items.map(q=>q.id)');
+evaluate('home()');
+all('start-button')[0].click();
+assert.notDeepEqual(data('state.items.map(q=>q.id)'),shuffled,'new attempts should reshuffle');
+evaluate('home()');
 storage.set('science-scores-v1','invalid-json');
 evaluate('home()');
 assert.equal(all('start-button').length,1,'bad storage must not break home');
@@ -153,4 +150,4 @@ const calculation=current();
 assert.deepEqual(all('option').map(n=>n.textContent).sort(),[...calculation.options].sort(),'math markup must preserve exact answer text');
 choose(calculation.correct);next();
 assert.ok(all('numeric-equation').length>=2,'answers and explanations should also isolate arithmetic');
-process.stdout.write(JSON.stringify({status:'pass',runtime:'Node VM with event-capable DOM simulation; not a visual browser',models:[20,20,20,20,20],questions:100,examAllCorrect:100,examAllWrong:0,examHalfCorrect:50,training20Correct18:90,retryWrongOnly:2,retryExcludesBestScores:true,examSelectionReplacement:true,trainingLock:true,trainingUnderlineOnly:true,examNoFeedbackOrSourceOrCategoryHints:true,all100QuestionsPresentOncePerAttempt:true,sourceAndShuffleOrder:true,imagesPresent:images.length,uniqueImageAssets:new Set(images.map(i=>i.src)).size,storageFailureHandled:true,buttonBasedFilters:true,singleHomePanel:true},null,2)+'\n');
+process.stdout.write(JSON.stringify({status:'pass',runtime:'Node VM with event-capable DOM simulation; not a visual browser',models:[20,20,20,20,20],questions:100,examAllCorrect:100,examAllWrong:0,examHalfCorrect:50,training100Correct98:98,retryWrongOnly:2,retryExcludesBestScores:true,examSelectionReplacement:true,trainingLock:true,trainingUnderlineOnly:true,examNoFeedbackOrSourceOrCategoryHints:true,all100QuestionsPresentOncePerAttempt:true,alwaysShuffled:true,optionalSettingsRemoved:true,imagesPresent:images.length,uniqueImageAssets:new Set(images.map(i=>i.src)).size,storageFailureHandled:true,buttonBasedFilters:true,singleHomePanel:true},null,2)+'\n');

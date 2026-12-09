@@ -11,9 +11,9 @@ const CATEGORY_LABELS = {
 const SCORE_STORAGE_KEY = "science-scores-v1";
 const app = document.getElementById("app");
 const state = {
-  mode: "training", model: "all", category: "all", order: "shuffle",
+  mode: "training", category: "all",
   items: [], position: 0, answers: [], choice: null, retry: false,
-  attemptKey: "", attemptLabel: "", extraOptionsOpen: false
+  attemptKey: "", attemptLabel: ""
 };
 const arabicNumber = number => Number(number).toLocaleString("ar-SA", {useGrouping: false});
 
@@ -76,8 +76,7 @@ function shuffle(values) {
   return copy;
 }
 function filteredPool() {
-  return BANK.filter(q => (state.model === "all" || q.model === Number(state.model)) &&
-    (state.category === "all" || q.category === state.category));
+  return state.category === "all" ? BANK : BANK.filter(q => q.category === state.category);
 }
 function readScores() {
   try {
@@ -85,7 +84,7 @@ function readScores() {
     return value && typeof value === "object" && !Array.isArray(value) ? value : {};
   } catch { return {}; }
 }
-function scoreKey() { return [state.mode, state.model, state.category].join(":"); }
+function scoreKey() { return [state.mode, "all", state.category].join(":"); }
 function saveScore(score) {
   if (state.retry) return;
   try {
@@ -96,8 +95,7 @@ function saveScore(score) {
   } catch { /* The quiz also works when browser storage is unavailable. */ }
 }
 function selectionLabel() {
-  const modelLabel = state.model === "all" ? "جميع النماذج" : "النموذج " + arabicNumber(state.model);
-  return modelLabel + (state.category === "all" ? "" : " · " + CATEGORY_LABELS[state.category]);
+  return state.category === "all" ? "اختبار شامل" : CATEGORY_LABELS[state.category];
 }
 function sourceText(q) {
   return "الملف الأصلي: النموذج " + arabicNumber(q.source?.model || q.model) +
@@ -106,11 +104,10 @@ function sourceText(q) {
 function home(focusId) {
   const oldScroll = window.scrollY;
   clear(!focusId);
-  const modelNumbers = [...new Set(BANK.map(q => q.model))].sort((a, b) => a - b);
   const hero = element("section", undefined, "hero");
   hero.append(element("h1", "اختبار العلوم"),
     element("p", arabicNumber(BANK.length) + " سؤالًا للتدريب والمراجعة"),
-    element("p", "الفترة الثانية • " + arabicNumber(modelNumbers.length) + " نماذج من الملف المرفق.", "muted"));
+    element("p", "جميع أسئلة الملف، بترتيب عشوائي في كل محاولة.", "muted"));
   app.append(hero);
 
   const panel = element("section", undefined, "panel");
@@ -128,12 +125,11 @@ function home(focusId) {
     ? "يظهر خط تحت الكلمة المهمة، وتعرف الإجابة بعد اختيارها."
     : "بدون خطوط أو تلميحات، تظهر النتيجة بعد إكمال الأسئلة.", "muted mode-description"));
 
-  const modelPool = BANK.filter(q => state.model === "all" || q.model === Number(state.model));
   const categories = element("div", undefined, "grid category-grid");
   categories.setAttribute("role", "group");
   categories.setAttribute("aria-label", "القسم");
   for (const [category, label] of [["all", "اختبار شامل"], ...Object.entries(CATEGORY_LABELS)]) {
-    const count = category === "all" ? modelPool.length : modelPool.filter(q => q.category === category).length;
+    const count = category === "all" ? BANK.length : BANK.filter(q => q.category === category).length;
     const control = button(label, () => { state.category = category; home("category-" + category); }, "category" + (state.category === category ? " active" : ""));
     control.id = "category-" + category;
     control.setAttribute("aria-pressed", String(state.category === category));
@@ -142,44 +138,6 @@ function home(focusId) {
   }
   panel.append(element("h2", "اختر القسم"), categories);
 
-  const extra = element("details", undefined, "extra-settings");
-  extra.id = "extra-settings";
-  extra.open = state.extraOptionsOpen;
-  extra.addEventListener("toggle", () => { state.extraOptionsOpen = extra.open; });
-  extra.append(element("summary", "النموذج وترتيب الأسئلة (اختياري)"), element("h3", "اختر النموذج"));
-  const models = element("div", undefined, "grid model-grid");
-  models.setAttribute("role", "group");
-  models.setAttribute("aria-label", "النموذج");
-  for (const [model, label] of [["all", "جميع النماذج"], ...modelNumbers.map(number => [String(number), "النموذج " + arabicNumber(number)])]) {
-    const count = BANK.filter(q => (model === "all" || q.model === Number(model)) && (state.category === "all" || q.category === state.category)).length;
-    const control = button(label, () => {
-      state.model = model;
-      if (state.category !== "all" && !BANK.some(q => (model === "all" || q.model === Number(model)) && q.category === state.category)) state.category = "all";
-      state.extraOptionsOpen = true;
-      home("model-" + model);
-    }, "category" + (state.model === model ? " active" : ""));
-    control.id = "model-" + model;
-    control.setAttribute("aria-pressed", String(state.model === model));
-    control.append(element("small", arabicNumber(count) + " سؤال"));
-    models.append(control);
-  }
-  extra.append(models, element("h3", "ترتيب الأسئلة"));
-  const order = element("div", undefined, "grid order-grid");
-  order.setAttribute("role", "group");
-  order.setAttribute("aria-label", "ترتيب الأسئلة");
-  for (const [value, label] of [["shuffle", "عشوائي في كل محاولة"], ["source", "حسب ترتيب الملف"]]) {
-    const control = button(label, () => {
-      state.order = value;
-      state.extraOptionsOpen = true;
-      home("order-" + value);
-    }, state.order === value ? "active" : "");
-    control.id = "order-" + value;
-    control.setAttribute("aria-pressed", String(state.order === value));
-    order.append(control);
-  }
-  extra.append(order);
-  panel.append(extra);
-
   const pool = filteredPool();
   panel.append(element("p", selectionLabel() + " • " + arabicNumber(pool.length) + " سؤال في هذه المحاولة", "muted start-summary"));
   const best = readScores()[scoreKey()];
@@ -187,10 +145,10 @@ function home(focusId) {
   const startButton = button("ابدأ " + (state.mode === "training" ? "التدريب" : "الاختبار"), () => start(pool), "primary full start-button");
   startButton.disabled = !pool.length;
   panel.append(startButton);
-  if (!pool.length) panel.append(element("p", "لا توجد أسئلة بهذا الاختيار. اختر قسمًا أو نموذجًا آخر.", "empty-state"));
+  if (!pool.length) panel.append(element("p", "لا توجد أسئلة بهذا الاختيار. اختر قسمًا آخر.", "empty-state"));
   app.append(panel);
   const info = element("details", undefined, "info");
-  info.append(element("summary", "عن أسئلة هذه المراجعة"), element("p", "تتضمن المراجعة جميع فقرات النماذج المرفقة، مع إبقاء الأسئلة المتكررة في نماذجها. استُخدمت الصور الأصلية، وحُوّلت الإجابات القصيرة والتصنيف والحساب إلى اختيارات لتسهيل التصحيح. خيارات الاختيار من متعدد وبنوك المصطلحات مأخوذة من الملف. يظهر مرجع كل فقرة بعد الإجابة في التدريب، أو في المراجعة النهائية."));
+  info.append(element("summary", "عن أسئلة هذه المراجعة"), element("p", "تتضمن المراجعة جميع أسئلة الملف المرفق، مع إبقاء الفقرات المتكررة كما وردت. ترتيب الأسئلة عشوائي في كل محاولة. استُخدمت الصور الأصلية، وحُوّلت الإجابات القصيرة والتصنيف والحساب إلى اختيارات لتسهيل التصحيح. خيارات الاختيار من متعدد وبنوك المصطلحات مأخوذة من الملف. يظهر مرجع كل فقرة بعد الإجابة في التدريب، أو في المراجعة النهائية."));
   app.append(info);
   if (focusId) {
     window.scrollTo(0, oldScroll);
@@ -202,8 +160,7 @@ function start(pool, isRetry = false) {
   state.retry = isRetry;
   state.attemptKey = scoreKey();
   if (!isRetry) state.attemptLabel = selectionLabel();
-  const ordered = state.order === "source" ? [...pool].sort((a, b) => a.model - b.model || a.number - b.number) : shuffle(pool);
-  state.items = ordered.map(q => ({...q, display: q.options.length === 2 && q.options.includes("صح") && q.options.includes("خطأ")
+  state.items = shuffle(pool).map(q => ({...q, display: q.options.length === 2 && q.options.includes("صح") && q.options.includes("خطأ")
     ? ["صح", "خطأ"] : shuffle(q.options)}));
   state.position = 0;
   state.answers = [];

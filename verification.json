@@ -62,10 +62,55 @@
     }
   ],
   "date": "2026-12-12",
-  "visualBrowser": "Pending deployed-browser check; not covered by Node DOM simulation.",
+  "visualBrowser": {
+    "status": "pass",
+    "date": "2026-12-12",
+    "browser": "Chrome, live deployed site",
+    "url": "https://animeplusx121-rgb.github.io/science/",
+    "verifiedContentCommit": "4b92dc5a12afc8dc9adfe2c7f4687191281af707",
+    "homepageTotal": 395,
+    "categoryCounts": {
+      "unit1": 139,
+      "unit2": 100,
+      "unit3": 66,
+      "unit4": 90
+    },
+    "comprehensiveTrainingAndExamStartedWith395": true,
+    "trainingCorrectAndIncorrectFeedback": true,
+    "trainingChoicesLockAfterAnswer": true,
+    "trainingOriginalQuestionDisclosure": true,
+    "trainingKeywordUnderlined": true,
+    "examAnswerCanBeChanged": true,
+    "examFeedbackAndSolutionsHidden": true,
+    "examKeywordNotUnderlined": true,
+    "originalMapLoadedAtNativeSize": [
+      1030,
+      457
+    ],
+    "imageEnlargementOpenedNewTab": true,
+    "completedExam": {
+      "category": "unit3",
+      "questions": 66,
+      "correct": 19,
+      "percent": 29,
+      "wrong": 47
+    },
+    "retryStartedWithExactly47WrongQuestions": true,
+    "modelAnswerTablesRendered": 2,
+    "brokenImagesAmongCompletedLoads": 0,
+    "siteScriptConsoleErrorsObserved": 0,
+    "keyboardAnswerAndNavigationVerified": true,
+    "scope": "Desktop live-browser smoke test plus one complete 66-question attempt; full 395-question behavioral checks are recorded under runtime."
+  },
   "imageEncoding": {
     "format": "lossless WebP",
     "pixelEqualityChecked": true,
     "sourceCrops": 32
+  },
+  "deployment": {
+    "provider": "GitHub Pages",
+    "contentCommit": "4b92dc5a12afc8dc9adfe2c7f4687191281af707",
+    "workflowRunId": 49018480443,
+    "conclusion": "success"
   }
 }

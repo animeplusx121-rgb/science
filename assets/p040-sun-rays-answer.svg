@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="620" viewBox="0 0 1050 620" role="img" aria-labelledby="title desc">
+  <title id="title">الأشعة العمودية والمائلة على سطح الأرض</title>
+  <desc id="desc">تأتي أشعة الشمس متوازية تقريبًا. الشعاع الأوسط عمودي على سطح الأرض عند نقطة سقوطه، والشعاعان قرب طرفي القرص مائلان على سطحها.</desc>
+  <defs>
+    <marker id="ray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#cf7b17"/></marker>
+  </defs>
+  <rect width="1050" height="620" rx="22" fill="#f7faff"/>
+  <g font-family="Tahoma,Arial,sans-serif" text-anchor="middle" fill="#192d46">
+    <text x="525" y="52" font-size="28" direction="rtl">نموذج رسم الأشعة العمودية والمائلة</text>
+    <text x="525" y="88" font-size="18" direction="rtl">يتحدد نوع الأشعة بزاوية سقوطها على سطح الأرض.</text>
+  </g>
+  <circle cx="290" cy="310" r="125" fill="#d9edfa" stroke="#28679b" stroke-width="4"/>
+  <circle cx="860" cy="310" r="110" fill="#ffdc7e" stroke="#d88b22" stroke-width="4"/>
+  <path d="M290 185V435" stroke="#7ea8c6" stroke-dasharray="7 7" stroke-width="2"/>
+  <path d="M735 310H418 M735 235H392 M735 385H392" stroke="#cf7b17" stroke-width="5" fill="none" marker-end="url(#ray)"/>
+  <g stroke="#67829b" stroke-width="2" stroke-dasharray="6 5">
+    <path d="M290 310L450 190 M290 310L450 430"/>
+  </g>
+  <g stroke="#31506b" stroke-width="3">
+    <path d="M415 277V343 M368 203L416 267 M368 353L416 417"/>
+    <path d="M415 290H435V310" fill="none" stroke="#197044"/>
+  </g>
+  <g font-family="Tahoma,Arial,sans-serif" text-anchor="middle" fill="#192d46" font-size="23" direction="rtl">
+    <text x="860" y="318">الشمس</text>
+    <text x="290" y="480">الأرض</text>
+    <text x="590" y="211">أشعة مائلة</text>
+    <text x="590" y="286" fill="#17633d">أشعة عمودية</text>
+    <text x="590" y="424">أشعة مائلة</text>
+    <text x="525" y="543" font-size="19">الخطوط القصيرة تمثّل سطح الأرض عند نقاط سقوط الأشعة.</text>
+    <text x="525" y="579" font-size="17" fill="#53677e">رسم توضيحي مبسّط؛ الأحجام والمسافات ليست بمقياس رسم.</text>
+  </g>
+</svg>

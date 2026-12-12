@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="551" height="541" viewBox="0 0 551 541" role="img"><title>حل تقاطع خطوط الإحداثيات</title><rect width="100%" height="100%" rx="18" fill="#f5f9fd"/>
+<text x="275.5" y="45" text-anchor="middle" font-family="Tahoma,Arial" font-size="22" direction="rtl">موضع التقاطع على الشبكة</text>
+<path d="M426 115V451 M90 115H426" stroke="#99aaba" fill="none"/>
+<text x="426" y="100" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٠</text>
+<text x="451" y="121" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٠</text>
+<path d="M370 115V451 M90 171H426" stroke="#99aaba" fill="none"/>
+<text x="370" y="100" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">١</text>
+<text x="451" y="177" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">١</text>
+<path d="M314 115V451 M90 227H426" stroke="#99aaba" fill="none"/>
+<text x="314" y="100" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٢</text>
+<text x="451" y="233" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٢</text>
+<path d="M258 115V451 M90 283H426" stroke="#99aaba" fill="none"/>
+<text x="258" y="100" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٣</text>
+<text x="451" y="289" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٣</text>
+<path d="M202 115V451 M90 339H426" stroke="#99aaba" fill="none"/>
+<text x="202" y="100" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٤</text>
+<text x="451" y="345" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٤</text>
+<path d="M146 115V451 M90 395H426" stroke="#99aaba" fill="none"/>
+<text x="146" y="100" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٥</text>
+<text x="451" y="401" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٥</text>
+<path d="M90 115V451 M90 451H426" stroke="#99aaba" fill="none"/>
+<text x="90" y="100" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٦</text>
+<text x="451" y="457" text-anchor="middle" font-family="Tahoma,Arial" font-size="18">٦</text>
+<path d="M146 115V451 M90 395H426" stroke="#3787bb" stroke-width="2" fill="none"/>
+<circle cx="146" cy="395" r="10" fill="#c84c5d" stroke="#fff" stroke-width="3"/>
+<text x="275.5" y="501" text-anchor="middle" font-family="Tahoma,Arial" font-size="20" direction="rtl">الخط الرأسي ٥ مع الخط الأفقي ٥</text>
+</svg>

@@ -54,7 +54,7 @@ a{color:var(--blue)}
 .option{font-size:18px}
 }
 
-/* Science figures and explanations use the same layout as the original quiz. */
+/* Source figures and solutions keep the same layout as the original quiz. */
 .question{white-space:pre-line}
 .option{width:100%;overflow-wrap:anywhere}
 .numeric-equation{direction:ltr;unicode-bidi:isolate}
@@ -69,6 +69,17 @@ a{color:var(--blue)}
 .review-question{display:block;white-space:pre-line;overflow-wrap:anywhere}
 .review-answer{margin:0}
 .review-explanation{font-size:14px;color:#53677e;margin:8px 0}
+.model-note{font-size:14px;color:#4b607b;margin:8px 0}
+.original-prompt{font-size:14px;white-space:pre-line;background:#fff}
+.original-prompt summary{white-space:normal}
+.original-answer{color:#115b34}
+.source-context{color:#53677e}
+.question-passage{margin:12px 0;padding:14px;background:#f4f7fb;border-right:4px solid #99b5d8;border-radius:8px;font-size:17px;line-height:1.9;white-space:pre-line}
+.table-wrapper{max-width:100%;overflow-x:auto;margin:12px 0}
+.answer-table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.answer-table caption{font-weight:bold;text-align:right;margin-bottom:8px}
+.answer-table th,.answer-table td{border:1px solid var(--line);padding:8px;text-align:right;vertical-align:top}
+.answer-table th{background:#eaf2ff}
 .review .figure img{max-height:280px}
 .empty-state{padding:12px;background:#fff6e6;color:#724f17;border-radius:12px;font-size:14px;margin-top:12px}
 a:focus-visible{outline:3px solid #4e97f3;outline-offset:2px}

@@ -44,7 +44,8 @@ const finish=(answerFor)=>{
     next();
   }
 };
-assert.equal(evaluate('BANK.length'),100);
+const questionCount=evaluate('BANK.length');
+assert.ok(questionCount>0);
 assert.equal(walk(appNode).filter(n=>n.tagName==='SELECT').length,0,'filters should be visible button choices');
 assert.equal(all('panel').length,1,'home controls should share one panel as in Lugati');
 for(const category of ['all',...data('Object.keys(CATEGORY_LABELS)')]){
@@ -54,7 +55,7 @@ for(const category of ['all',...data('Object.keys(CATEGORY_LABELS)')]){
 }
 assert.equal(document.getElementById('category-all').getAttribute('aria-pressed'),'true');
 assert.equal(document.getElementById('extra-settings'),null,'optional settings must be removed');
-assert.equal(evaluate('filteredPool().length'),100);
+assert.equal(evaluate('filteredPool().length'),questionCount);
 document.getElementById('mode-exam').click();
 all('start-button')[0].click();
 assert.equal(all('feedback').length+all('key').length+all('source').length,0);
@@ -64,21 +65,21 @@ assert.equal(all('feedback').length+all('correct').length+all('wrong').length,0)
 choose(first.correct);
 assert.equal(evaluate('state.choice'),first.correct,'exam should accept changed selection');
 next();
-for(let i=1;i<100;i++){
+for(let i=1;i<questionCount;i++){
   const q=current();choose(q.correct);next();
 }
-assert.equal(all('review').length,100);
+assert.equal(all('review').length,questionCount);
 assert.equal(evaluate("readScores()['exam:all:all']"),100);
-assert.equal(evaluate('state.answers.filter(a=>a.chosen===a.q.correct).length'),100);
-assert.equal(evaluate('new Set(state.answers.map(a=>a.q.id)).size'),100);
+assert.equal(evaluate('state.answers.filter(a=>a.chosen===a.q.correct).length'),questionCount);
+assert.equal(evaluate('new Set(state.answers.map(a=>a.q.id)).size'),questionCount);
 textButton('العودة للقائمة').click();
 all('start-button')[0].click();
 finish(q=>q.options.find(o=>o!==q.correct));
 assert.equal(evaluate('state.answers.filter(a=>a.chosen===a.q.correct).length'),0);
-assert.equal(all('review-answer').filter(n=>n.className.split(' ').includes('wrongtext')).length,100);
+assert.equal(all('review-answer').filter(n=>n.className.split(' ').includes('wrongtext')).length,questionCount);
 assert.ok(all('score')[0].textContent.startsWith('٠'));
 walk(appNode).find(n=>n.tagName==='BUTTON'&&n.textContent.startsWith('إعادة الأسئلة الخاطئة')).click();
-assert.equal(evaluate('state.items.length'),100);
+assert.equal(evaluate('state.items.length'),questionCount);
 finish(q=>q.correct);
 assert.equal(evaluate('state.retry'),true);
 assert.equal(evaluate("readScores()['exam:all:all']"),100);
@@ -86,7 +87,7 @@ textButton('العودة للقائمة').click();
 document.getElementById('mode-training').click();
 all('start-button')[0].click();
 const wrongIds=[];
-for(let i=0;i<100;i++){
+for(let i=0;i<questionCount;i++){
   const q=current();
   if(i<2)wrongIds.push(q.id);
   assert.equal(all('key').length,q.keyword&&q.question.includes(q.keyword)?1:0);
@@ -101,19 +102,19 @@ for(let i=0;i<100;i++){
   assert.equal(evaluate('state.choice'),previous,'training answer must lock');
   next();
 }
-assert.equal(evaluate("readScores()['training:all:all']"),98);
+assert.equal(evaluate("readScores()['training:all:all']"),Math.round((questionCount-2)/questionCount*100));
 walk(appNode).find(n=>n.tagName==='BUTTON'&&n.textContent.startsWith('إعادة الأسئلة الخاطئة')).click();
 assert.deepEqual(data('state.items.map(q=>q.id).sort()'),wrongIds.sort());
 finish(q=>q.correct);
-assert.equal(evaluate("readScores()['training:all:all']"),98,'retry score must not replace full result');
+assert.equal(evaluate("readScores()['training:all:all']"),Math.round((questionCount-2)/questionCount*100),'retry score must not replace full result');
 assert.equal(all('review').length,2);
 textButton('العودة للقائمة').click();
 document.getElementById('mode-exam').click();
 all('start-button')[0].click();
-assert.equal(evaluate('new Set(state.items.map(q=>q.id)).size'),100);
+assert.equal(evaluate('new Set(state.items.map(q=>q.id)).size'),questionCount);
 finish((q,i)=>i%2===0?q.correct:q.options.find(o=>o!==q.correct));
-assert.equal(evaluate('state.answers.filter(a=>a.chosen===a.q.correct).length'),50);
-assert.ok(all('score')[0].textContent.startsWith('٥٠'));
+assert.equal(evaluate('state.answers.filter(a=>a.chosen===a.q.correct).length'),Math.ceil(questionCount/2));
+assert.equal(all('score')[0].textContent,Number(Math.round(Math.ceil(questionCount/2)/questionCount*100)).toLocaleString('ar-SA',{useGrouping:false})+'٪');
 const images=data('BANK.filter(q=>q.image).map(q=>({id:q.id,...q.image}))');
 for(const image of images){assert.ok(fs.statSync(path.join(root,image.src)).size>0,'image missing '+image.id)}
 const before=evaluate('BANK.length');
@@ -124,30 +125,35 @@ for(const category of data('Object.keys(CATEGORY_LABELS)')){
   assert.equal(evaluate('filteredPool().length'),expected);
   assert.equal(document.getElementById('category-'+category).getAttribute('aria-pressed'),'true');
 }
-document.getElementById('category-atoms').click();
-assert.equal(evaluate('filteredPool().length'),22);
-assert.equal(evaluate('new Set(filteredPool().map(q=>q.model)).size'),5,'section should include all source models');
+document.getElementById('category-unit4').click();
+assert.equal(evaluate('filteredPool().length'),evaluate("BANK.filter(q=>q.category==='unit4').length"));
+assert.ok(evaluate('filteredPool().every(q=>q.page>=90&&q.page<=131)'));
 document.getElementById('mode-training').click();
-assert.equal(evaluate('state.category'),'atoms');
+assert.equal(evaluate('state.category'),'unit4');
 document.getElementById('category-all').click();
-assert.equal(evaluate('filteredPool().length'),100);
+assert.equal(evaluate('filteredPool().length'),questionCount);
 all('start-button')[0].click();
-assert.equal(evaluate('new Set(state.items.map(q=>q.id)).size'),100);
+assert.equal(evaluate('new Set(state.items.map(q=>q.id)).size'),questionCount);
 assert.notDeepEqual(data('state.items.map(q=>q.id)'),data('BANK.map(q=>q.id)'),'comprehensive session should be shuffled');
 const shuffled=data('state.items.map(q=>q.id)');
 evaluate('home()');
 all('start-button')[0].click();
 assert.notDeepEqual(data('state.items.map(q=>q.id)'),shuffled,'new attempts should reshuffle');
 evaluate('home()');
-storage.set('science-scores-v1','invalid-json');
+storage.set(evaluate('SCORE_STORAGE_KEY'),'invalid-json');
 evaluate('home()');
 assert.equal(all('start-button').length,1,'bad storage must not break home');
 assert.equal(evaluate('BANK.length'),before);
-evaluate("state.mode='exam';start(BANK.filter(q=>q.id==='m3-q17'))");
-assert.equal(all('numeric-equation').length,4,'all numerical options should have isolated arithmetic');
-for(const equation of all('numeric-equation'))assert.equal(equation.getAttribute('dir'),'ltr');
-const calculation=current();
-assert.deepEqual(all('option').map(n=>n.textContent).sort(),[...calculation.options].sort(),'math markup must preserve exact answer text');
-choose(calculation.correct);next();
-assert.ok(all('numeric-equation').length>=2,'answers and explanations should also isolate arithmetic');
-process.stdout.write(JSON.stringify({status:'pass',runtime:'Node VM with event-capable DOM simulation; not a visual browser',models:[20,20,20,20,20],questions:100,examAllCorrect:100,examAllWrong:0,examHalfCorrect:50,training100Correct98:98,retryWrongOnly:2,retryExcludesBestScores:true,examSelectionReplacement:true,trainingLock:true,trainingUnderlineOnly:true,examNoFeedbackOrSourceOrCategoryHints:true,all100QuestionsPresentOncePerAttempt:true,alwaysShuffled:true,optionalSettingsRemoved:true,imagesPresent:images.length,uniqueImageAssets:new Set(images.map(i=>i.src)).size,storageFailureHandled:true,buttonBasedFilters:true,singleHomePanel:true},null,2)+'\n');
+const solutionImageItem=data('BANK.find(q=>q.answerImage)');
+assert.ok(solutionImageItem,'drawing exercises need an answer image');
+evaluate("state.mode='exam';start(BANK.filter(q=>q.id==="+JSON.stringify(solutionImageItem.id)+"))");
+assert.equal(walk(appNode).filter(n=>n.tagName==='IMG'&&n.src===solutionImageItem.answerImage.src).length,0,'solution image must be hidden during exam');
+choose(current().correct);next();
+assert.ok(walk(appNode).some(n=>n.tagName==='IMG'&&n.src===solutionImageItem.answerImage.src),'solution image missing from review');
+const tableItem=data('BANK.find(q=>q.answerTable)');
+assert.ok(tableItem,'planning task needs a complete model table');
+evaluate("state.mode='exam';start(BANK.filter(q=>q.id==="+JSON.stringify(tableItem.id)+"))");
+assert.equal(all('answer-table').length,0,'model table must be hidden during exam');
+choose(current().correct);next();
+assert.equal(all('answer-table').length,1);
+process.stdout.write(JSON.stringify({status:'pass',runtime:'Node VM with event-capable DOM simulation; not a visual browser',questions:questionCount,examAllCorrect:100,examAllWrong:0,examAlternatingCorrect:Math.round(Math.ceil(questionCount/2)/questionCount*100),trainingWrongOnly:2,retryExcludesBestScores:true,examSelectionReplacement:true,trainingLock:true,trainingUnderlineOnly:true,examNoFeedbackOrSourceOrCategoryHints:true,allQuestionsPresentOncePerAttempt:true,alwaysShuffled:true,optionalSettingsRemoved:true,imagesPresent:images.length,uniqueImageAssets:new Set(images.map(i=>i.src)).size,solutionImageHiddenUntilReview:true,modelTableHiddenUntilReview:true,storageFailureHandled:true,buttonBasedFilters:true,singleHomePanel:true},null,2)+'\n');

@@ -1,0 +1,71 @@
+{
+  "content": {
+    "status": "pass",
+    "questions": 395,
+    "selectedPages": 120,
+    "pagesWithQuestions": 84,
+    "sourceGroups": 160,
+    "eachSourcePartPresentOnce": true,
+    "units": {
+      "unit1": 139,
+      "unit2": 100,
+      "unit3": 66,
+      "unit4": 90
+    },
+    "assets": 37,
+    "sourceQuotesChecked": true,
+    "originalChoicesPreserved": true,
+    "rangeRestricted": true
+  },
+  "runtime": {
+    "status": "pass",
+    "runtime": "Node VM with event-capable DOM simulation; not a visual browser",
+    "questions": 395,
+    "examAllCorrect": 100,
+    "examAllWrong": 0,
+    "examAlternatingCorrect": 50,
+    "trainingWrongOnly": 2,
+    "retryExcludesBestScores": true,
+    "examSelectionReplacement": true,
+    "trainingLock": true,
+    "trainingUnderlineOnly": true,
+    "examNoFeedbackOrSourceOrCategoryHints": true,
+    "allQuestionsPresentOncePerAttempt": true,
+    "alwaysShuffled": true,
+    "optionalSettingsRemoved": true,
+    "imagesPresent": 105,
+    "uniqueImageAssets": 32,
+    "solutionImageHiddenUntilReview": true,
+    "modelTableHiddenUntilReview": true,
+    "storageFailureHandled": true,
+    "buttonBasedFilters": true,
+    "singleHomePanel": true
+  },
+  "contentReviews": [
+    {
+      "range": "12_43",
+      "checkedCount": 139,
+      "observations": 1,
+      "status": "all observations resolved in compiled bank or source asset"
+    },
+    {
+      "range": "44_89",
+      "checkedCount": 166,
+      "observations": 2,
+      "status": "all observations resolved in compiled bank or source asset"
+    },
+    {
+      "range": "90_131",
+      "checkedCount": 90,
+      "observations": 11,
+      "status": "all observations resolved in compiled bank or source asset"
+    }
+  ],
+  "date": "2026-12-12",
+  "visualBrowser": "Pending deployed-browser check; not covered by Node DOM simulation.",
+  "imageEncoding": {
+    "format": "lossless WebP",
+    "pixelEqualityChecked": true,
+    "sourceCrops": 32
+  }
+}
